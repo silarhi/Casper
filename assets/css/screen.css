@@ -1816,6 +1816,9 @@ iframe.instagram-media + script + :not([id]) {
 /* Tables */
 .gh-content table:not(.gist table) {
     display: inline-block;
+    /* .gh-canvas is a grid, which turns inline-block into block: without this the table box stretches
+    to the full column and the right scroll shadow floats past the last column */
+    justify-self: start;
     overflow-x: auto;
     max-width: 100%;
     width: auto;
@@ -3369,4 +3372,82 @@ html.dark-mode .has-cover:not(.home-template) .gh-head {
 /* The homepage shows the logo on the cover, so the "Blog PHP & Symfony" h1 sits right below it */
 .site-logo + .site-title {
     margin-top: 16px;
+}
+
+/* Sticky header: a thin line once the page scrolls under it */
+html {
+    scroll-padding-top: 104px;
+}
+
+.gh-head {
+    position: sticky;
+    top: 0;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.is-head-scrolled .gh-head {
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+
+html.dark-mode .is-head-scrolled .gh-head {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto-color .is-head-scrolled .gh-head {
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+}
+
+/* On the homepage the header floats over the cover, then turns solid like on the other pages once the cover scrolls away */
+:is(.home-template, .paged:not(.tag-template):not(.author-template)).has-cover .gh-head {
+    position: fixed;
+}
+
+:is(.home-template, .paged:not(.tag-template):not(.author-template)).has-cover.is-head-scrolled .gh-head {
+    background-color: #fff;
+    color: #15171a;
+}
+
+html.dark-mode :is(.home-template, .paged:not(.tag-template):not(.author-template)).has-cover.is-head-scrolled .gh-head {
+    background-color: var(--color-darkmode);
+    color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto-color :is(.home-template, .paged:not(.tag-template):not(.author-template)).has-cover.is-head-scrolled .gh-head {
+        background-color: var(--color-darkmode);
+        color: #fff;
+    }
+}
+
+.has-cover.is-head-scrolled .gh-burger::before,
+.has-cover.is-head-scrolled .gh-burger::after {
+    background-color: currentColor;
+}
+
+/* The cover shows the logo, so the homepage header only brings it back once the cover is gone */
+.is-head-left-logo.home-template.is-head-scrolled .gh-head:not(.is-header-hidden) .gh-head-logo {
+    display: block;
+}
+
+.is-head-left-logo.home-template.is-head-scrolled .gh-head:not(.is-header-hidden) .gh-head-menu {
+    margin-left: 0;
+}
+
+@media (min-width: 992px) {
+    .is-head-left-logo.home-template.is-head-scrolled .gh-head:not(.is-header-hidden) .gh-head-menu {
+        margin-left: 16px;
+    }
+}
+
+/* Dark scrollbars and form controls, e.g. the scroll track of a wide table */
+html.dark-mode {
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto-color {
+        color-scheme: dark;
+    }
 }
