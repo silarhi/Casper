@@ -3426,19 +3426,125 @@ html.dark-mode :is(.home-template, .paged:not(.tag-template):not(.author-templat
     background-color: currentColor;
 }
 
-/* The cover shows the logo, so the homepage header only brings it back once the cover is gone */
-.is-head-left-logo.home-template.is-head-scrolled .gh-head:not(.is-header-hidden) .gh-head-logo {
-    display: block;
-}
-
-.is-head-left-logo.home-template.is-head-scrolled .gh-head:not(.is-header-hidden) .gh-head-menu {
-    margin-left: 0;
-}
-
-@media (min-width: 992px) {
-    .is-head-left-logo.home-template.is-head-scrolled .gh-head:not(.is-header-hidden) .gh-head-menu {
-        margin-left: 16px;
+/* The cover shows the logo, so the homepage header only brings it back once the cover is gone. Phones only:
+from 768px the menu is laid out once by dropdown.js without the logo, and showing it would make the menu wrap.
+The hidden logo keeps its place so the search icon stays on the right */
+@media (max-width: 767px) {
+    .is-head-left-logo.home-template .gh-head:not(.is-header-hidden) .gh-head-logo {
+        display: block;
+        visibility: hidden;
     }
+
+    .is-head-left-logo.home-template.is-head-scrolled .gh-head:not(.is-header-hidden) .gh-head-logo {
+        visibility: visible;
+    }
+}
+
+/* Light headers get the dark-text logo and an accent "S'abonner" button. The header over the homepage cover,
+dark mode and the open mobile menu keep the white logo and the white button */
+.gh-head-logo .gh-head-logo-light {
+    display: none;
+}
+
+.has-cover .gh-head-button {
+    color: #fff;
+    background-color: var(--ghost-accent-color);
+}
+
+:is(.home-template, .paged:not(.tag-template):not(.author-template)).has-cover:not(.is-head-scrolled) .gh-head-logo .gh-head-logo-dark,
+.gh-head-open .gh-head-logo .gh-head-logo-dark,
+html.dark-mode .gh-head-logo .gh-head-logo-dark {
+    display: none;
+}
+
+:is(.home-template, .paged:not(.tag-template):not(.author-template)).has-cover:not(.is-head-scrolled) .gh-head-logo .gh-head-logo-light,
+.gh-head-open .gh-head-logo .gh-head-logo-light,
+html.dark-mode .gh-head-logo .gh-head-logo-light {
+    display: inline;
+}
+
+:is(.home-template, .paged:not(.tag-template):not(.author-template)).has-cover:not(.is-head-scrolled) .gh-head-button,
+.gh-head-open.has-cover .gh-head-button,
+html.dark-mode .has-cover .gh-head-button {
+    color: var(--color-darkgrey);
+    background-color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto-color .gh-head-logo .gh-head-logo-dark {
+        display: none;
+    }
+
+    html.auto-color .gh-head-logo .gh-head-logo-light {
+        display: inline;
+    }
+
+    html.auto-color .has-cover .gh-head-button {
+        color: var(--color-darkgrey);
+        background-color: #fff;
+    }
+}
+
+/* Tap targets of at least 24px (WCAG 2.5.8): taller hit areas, with negative margins so nothing moves */
+.site-footer .copyright a,
+.gh-powered-by a,
+.article-tag a,
+.article-byline-meta .author-name a,
+.gh-head-actions .gh-head-link {
+    display: inline-block;
+    padding-block: 5px;
+    margin-block: -5px;
+}
+
+.site-footer-nav a {
+    padding-block: 5px;
+    margin-block: -5px;
+}
+
+.author-profile-social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+}
+
+/* Tablets (after the tap target rule, which also sets display): "Se connecter" gives its room to the menu (signing in stays one click away in the subscribe popup) */
+@media (min-width: 768px) and (max-width: 991px) {
+    .gh-head-actions .gh-head-link {
+        display: none;
+    }
+
+    .gh-head-actions {
+        gap: 16px;
+    }
+}
+
+/* LinkedIn profile badge: without LinkedIn's script it is a bare link, so it gets a button look of its own */
+.gh-content .LI-profile-badge .LI-simple-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.6em 1.2em;
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    text-decoration: none;
+    background-color: #0a66c2;
+    border-radius: 999px;
+}
+
+.gh-content .LI-profile-badge .LI-simple-link::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.gh-content .LI-profile-badge .LI-simple-link:hover {
+    background-color: #004182;
 }
 
 /* Dark scrollbars and form controls, e.g. the scroll track of a wide table */
