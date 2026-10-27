@@ -672,6 +672,84 @@ production stylesheet in assets/built/screen.css
 }
 
 
+/* Theme toggle
+/* ---------------------------------------------------------- */
+
+.gh-theme-toggle {
+    position: relative;
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background-color: transparent;
+    border: 0;
+}
+
+.gh-theme-toggle:hover {
+    opacity: 0.9;
+}
+
+.gh-theme-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.gh-theme-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+.gh-theme-icon-sun {
+    opacity: 0;
+    transform: scale(0) rotate(90deg);
+}
+
+html.dark-mode .gh-theme-icon-moon {
+    opacity: 0;
+    transform: scale(0) rotate(-90deg);
+}
+
+html.dark-mode .gh-theme-icon-sun {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto-color .gh-theme-icon-moon {
+        opacity: 0;
+        transform: scale(0) rotate(-90deg);
+    }
+
+    html.auto-color .gh-theme-icon-sun {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.gh-head-brand .gh-theme-toggle {
+    margin-right: 8px;
+}
+
+@media (max-width: 767px) {
+    .gh-head-actions .gh-theme-toggle {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .gh-head-brand .gh-theme-toggle {
+        display: none;
+    }
+}
+
+
 /* Mobile Menu Trigger
 /* ---------------------------------------------------------- */
 
@@ -752,7 +830,7 @@ html.gh-navigation-open {
 
     #gh-head .gh-head-brand {
         display: grid;
-        grid-template-columns: 1fr auto auto;
+        grid-template-columns: 1fr auto auto auto;
         grid-column-start: 1;
         align-items: center;
         height: 64px;

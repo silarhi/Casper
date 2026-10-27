@@ -9,6 +9,20 @@
     <meta name="HandheldFriendly" content="True" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    {{!-- Before the first paint: the theme saved by the toggle overrides the color scheme setting --}}
+    <script>
+    (function () {
+        var theme = null;
+        try {
+            theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme) {
+            document.documentElement.classList.remove('auto-color');
+            document.documentElement.classList.toggle('dark-mode', 'dark' === theme);
+        }
+    })();
+    </script>
+
     {{!-- Preload critical resources to reduce render-blocking --}}
     <link rel="preload" as="style" href="{{asset "built/screen.css"}}" />
     <link rel="preload" as="script" href="{{asset "built/casper.js"}}" />
@@ -36,6 +50,7 @@
                     {{/if}}
                 </a>
                 <button class="gh-search gh-icon-btn" aria-label="Search this site" data-ghost-search>{{> "icons/search"}}</button>
+                {{> "theme-toggle"}}
                 <button class="gh-burger" aria-label="Main Menu"></button>
             </div>
 
@@ -49,6 +64,7 @@
             </nav>
 
             <div class="gh-head-actions">
+                {{> "theme-toggle"}}
                 {{#unless @site.members_enabled}}
                     {{^match @custom.navigation_layout "Stacked"}}
                         <button class="gh-search gh-icon-btn" aria-label="Search this site" data-ghost-search>{{> "icons/search"}}</button>
