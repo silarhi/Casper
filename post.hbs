@@ -93,6 +93,13 @@ into the {body} tag of the default.hbs template --}}
 
     <section class="gh-content gh-canvas">
         {{content}}
+        {{#if tags}}
+            <ul class="article-tags">
+                {{#foreach tags}}
+                    <li><a href="{{url}}" class="article-tags-item">{{name}}</a></li>
+                {{/foreach}}
+            </ul>
+        {{/if}}
         <div id="disqus"></div>
     </section>
 

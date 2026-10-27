@@ -1825,6 +1825,47 @@ html.dark-mode .gh-button-share:hover {
     border-color: rgba(255, 255, 255, 0.5);
 }
 
+.gh-content > .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: max(4.8vmin, 32px);
+    padding: 0;
+    font-family: inherit;
+    line-height: 1;
+    list-style: none;
+}
+
+.gh-content > .article-tags li {
+    margin: 0;
+    padding: 0;
+}
+
+.gh-content .article-tags-item {
+    display: inline-flex;
+    padding: 0.4em 1em;
+    font-size: 1.4rem;
+    font-weight: 600;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 999px;
+    color: rgba(0, 0, 0, 0.85);
+    text-decoration: none;
+    transition: border-color 0.4s ease;
+}
+
+.gh-content .article-tags-item:hover {
+    border-color: rgba(0, 0, 0, 0.5);
+}
+
+html.dark-mode .gh-content .article-tags-item {
+    color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+html.dark-mode .gh-content .article-tags-item:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
 .article-byline-content {
     flex-grow: 1;
     display: flex;
@@ -2579,6 +2620,15 @@ html.dark-mode .footer-cta-title {
     }
 
     html.auto-color .gh-button-share:hover {
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    html.auto-color .gh-content .article-tags-item {
+        color: rgba(255, 255, 255, 0.85);
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    html.auto-color .gh-content .article-tags-item:hover {
         border-color: rgba(255, 255, 255, 0.5);
     }
 
