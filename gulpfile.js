@@ -89,7 +89,8 @@ function zipper(done) {
             '!AGENTS.md',
             '!CLAUDE.md',
             '!gulpfile.js'
-        ]),
+        // Gulp 5 reads files as UTF-8 by default, which corrupts the images in the zip
+        ], {encoding: false}),
         zip(filename),
         dest('dist/')
     ], handleError(done));
