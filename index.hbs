@@ -15,7 +15,7 @@ into the {body} of the default.hbs template --}}
                         https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_2000/{{img_url @site.cover_image absolute=true}} 2000w"
                 sizes="100vw"
                 src="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_1000/{{img_url @site.cover_image absolute=true}}"
-                alt="{{@site.title}}"
+                alt=""
                 fetchpriority="high"
                 loading="eager"
             />
@@ -26,7 +26,7 @@ into the {body} of the default.hbs template --}}
         <div class="site-header-inner inner">
             {{#match @custom.navigation_layout "Logo on cover"}}
                 {{#if @site.logo}}
-                    <img width="288" height="100" class="site-logo" src="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_1000/{{img_url @site.logo absolute=true}}" alt="{{@site.title}}" />
+                    <img width="288" height="100" class="site-logo" src="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_288/{{img_url @site.logo absolute=true}}" srcset="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_576/{{img_url @site.logo absolute=true}} 2x" alt="{{@site.title}}" />
                     <h1 class="site-title">Blog PHP &amp; Symfony</h1>
                 {{else}}
                     <h1 class="site-title">{{@site.title}}</h1>

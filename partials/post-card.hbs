@@ -8,15 +8,18 @@ which templates loop over to generate a list of posts. --}}
 
         {{!-- This is a responsive image, it loads different sizes depending on device
         https://medium.freecodecamp.org/a-guide-to-responsive-images-with-ready-to-use-templates-c400bd65c433 --}}
+        {{!-- sizes follows the Classic feed: on the homepage the first card spans two thirds and the next two half the row,
+        every other card a third (380px at most). The first card is above the fold, so it loads right away --}}
         <img class="post-card-image"
-            srcset="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_50,w_300/{{img_url feature_image absolute=true}} 300w,
-                    https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_50,w_600/{{img_url feature_image absolute=true}} 600w,
-                    https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_30,w_1000/{{img_url feature_image absolute=true}} 1000w,
-                    https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_30,w_2000/{{img_url feature_image absolute=true}} 2000w"
-            sizes="(max-width: 1000px) 400px, 800px"
-            src="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_600/{{img_url feature_image absolute=true}}"
+            srcset="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto:low,w_400/{{img_url feature_image absolute=true}} 400w,
+                    https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto:low,w_800/{{img_url feature_image absolute=true}} 800w,
+                    https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto:low,w_1200/{{img_url feature_image absolute=true}} 1200w,
+                    https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto:low,w_1600/{{img_url feature_image absolute=true}} 1600w"
+            sizes="(max-width: 767px) calc(100vw - 40px), {{#is "home"}}{{#has index="0"}}(max-width: 1199px) 100vw, 790px{{else}}{{#has index="1,2"}}(max-width: 1199px) 50vw, 590px{{else}}(max-width: 1199px) 50vw, 380px{{/has}}{{/has}}{{else}}(max-width: 1199px) 50vw, 380px{{/is}}"
+            src="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto:low,w_800/{{img_url feature_image absolute=true}}"
             alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}"
-            loading="lazy"
+            {{#is "home"}}{{#has index="0"}}loading="eager"{{else}}loading="lazy"{{/has}}{{else}}loading="lazy"{{/is}}
+            decoding="async"
         />
 
         {{#unless access}}

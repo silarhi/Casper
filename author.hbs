@@ -31,7 +31,7 @@
             <div class="post-card-content-link">
 
                 {{#if profile_image}}
-                    <img class="author-profile-pic" width="80" height="80" src="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_80/{{img_url profile_image absolute=true}}" alt="{{name}}" loading="eager" />
+                    <img class="author-profile-pic" width="80" height="80" src="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_80/{{img_url profile_image absolute=true}}" srcset="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_160/{{img_url profile_image absolute=true}} 2x" alt="{{name}}" loading="eager" />
                 {{/if}}
 
                 <header class="post-card-header">
