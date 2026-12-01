@@ -8,8 +8,22 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="HandheldFriendly" content="True" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    {{!-- Preload scripts --}}
+
+    {{!-- Before the first paint: the theme saved by the toggle overrides the color scheme setting --}}
+    <script>
+    (function () {
+        var theme = null;
+        try {
+            theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme) {
+            document.documentElement.classList.remove('auto-color');
+            document.documentElement.classList.toggle('dark-mode', 'dark' === theme);
+        }
+    })();
+    </script>
+
+    {{!-- Preload critical resources to reduce render-blocking --}}
     <link rel="preload" as="style" href="{{asset "built/screen.css"}}" />
     <link rel="preload" as="script" href="{{asset "built/casper.js"}}" />
 
@@ -30,12 +44,16 @@
             <div class="gh-head-brand">
                 <a class="gh-head-logo{{#unless @site.logo}} no-image{{/unless}}" href="{{@site.url}}">
                     {{#if @site.logo}}
-                        <img src="{{@site.logo}}" alt="{{@site.title}}">
+                        {{!-- The logo has white text: the dark-text version takes over on light headers. Both are lazy so the
+                        browser skips the one CSS hides (a display: none image is still fetched unless it is lazy) --}}
+                        <img class="gh-head-logo-light" width="118" height="41" src="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,w_118,h_44/{{img_url @site.logo absolute=true}}" srcset="https://res.cloudinary.com/silarhi/image/fetch/c_limit,f_auto,q_auto,dpr_2.0,w_118,h_44/{{img_url @site.logo absolute=true}} 2x" alt="{{@site.title}}" loading="lazy" />
+                        <img class="gh-head-logo-dark" width="118" height="41" src="{{asset "images/logo-blog-dark.png"}}" alt="{{@site.title}}" loading="lazy" />
                     {{else}}
                         {{@site.title}}
                     {{/if}}
                 </a>
                 <button class="gh-search gh-icon-btn" aria-label="Search this site" data-ghost-search>{{> "icons/search"}}</button>
+                {{> "theme-toggle"}}
                 <button class="gh-burger" aria-label="Main Menu"></button>
             </div>
 
@@ -49,6 +67,7 @@
             </nav>
 
             <div class="gh-head-actions">
+                {{> "theme-toggle"}}
                 {{#unless @site.members_enabled}}
                     {{^match @custom.navigation_layout "Stacked"}}
                         <button class="gh-search gh-icon-btn" aria-label="Search this site" data-ghost-search>{{> "icons/search"}}</button>
@@ -58,13 +77,13 @@
                     <div class="gh-head-members">
                         {{#unless @member}}
                             {{#unless @site.members_invite_only}}
-                                <a class="gh-head-link" href="#/portal/signin" data-portal="signin">Sign in</a>
-                                <a class="gh-head-button" href="#/portal/signup" data-portal="signup">Subscribe</a>
+                                <a class="gh-head-link" href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
+                                <a class="gh-head-button" href="#/portal/signup" data-portal="signup">{{t "Subscribe"}}</a>
                             {{else}}
-                                <a class="gh-head-button" href="#/portal/signin" data-portal="signin">Sign in</a>
+                                <a class="gh-head-button" href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
                             {{/unless}}
                         {{else}}
-                            <a class="gh-head-button" href="#/portal/account" data-portal="account">Account</a>
+                            <a class="gh-head-button" href="#/portal/account" data-portal="account">{{t "Account"}}</a>
                         {{/unless}}
                     </div>
                 {{/unless}}
@@ -81,10 +100,22 @@
     <footer class="site-footer outer">
         <div class="inner">
             <section class="copyright"><a href="{{@site.url}}">{{@site.title}}</a> &copy; {{date format="YYYY"}}</section>
-            <nav class="site-footer-nav">
-                {{navigation type="secondary"}}
-            </nav>
-            <div class="gh-powered-by"><a href="https://ghost.org/" target="_blank" rel="noopener">Powered by Ghost</a></div>
+            <div class="site-footer-center">
+                <div class="site-footer-social-links">
+                    {{#social_accounts @site}}
+                        <a href="{{href}}" target="_blank" rel="noopener" aria-label="{{name}}">
+                            {{#> (concat "icons/" type)}}
+                                {{!-- Fallback rendered when no per-platform icon partial exists --}}
+                                <span>{{name}}</span>
+                            {{/undefined}}
+                        </a>
+                    {{/social_accounts}}
+                </div>
+                <nav class="site-footer-nav">
+                    {{navigation type="secondary"}}
+                </nav>
+            </div>
+            <div class="gh-powered-by"><a href="https://sainthillier.fr">Développeur Web PHP Freelance à Toulouse</a></div>
         </div>
     </footer>
 
@@ -95,22 +126,35 @@
     {{> "lightbox"}}
 {{/is}}
 
-{{!-- Scripts - handle member signups, responsive videos, infinite scroll, floating headers, and galleries --}}
-<script
-    src="https://code.jquery.com/jquery-3.5.1.min.js"
-    integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0="
-    crossorigin="anonymous">
-</script>
-<script src="{{asset "built/casper.js"}}"></script>
+{{!-- Scripts - handle responsive videos, infinite scroll, floating headers, and galleries --}}
+<script src="{{asset "built/casper.js"}}" defer></script>
 <script>
-$(document).ready(function () {
-    // Mobile Menu Trigger
-    $('.gh-burger').click(function () {
-        $('body').toggleClass('gh-head-open');
-    });
-    // FitVids - Makes video embeds responsive
-    $(".gh-content").fitVids();
-});
+(function () {
+    // Lazy-load Disqus once the #disqus placeholder gets within three viewports of the screen: far enough
+    // ahead that the thread has rendered before the reader reaches it, so it doesn't push content (CLS)
+    var el = document.getElementById('disqus');
+    if (!el) return;
+    var load = function () {
+        el.id = 'disqus_thread';
+        var s = document.createElement('script');
+        s.src = 'https://silarhi.disqus.com/embed.js';
+        s.async = true;
+        s.setAttribute('data-timestamp', +new Date());
+        // Blocked (ad blocker, offline): drop the reserved height instead of leaving an empty gap
+        s.onerror = function () {
+            el.classList.add('is-failed');
+        };
+        document.body.appendChild(s);
+    };
+    if (!('IntersectionObserver' in window)) return load();
+    var observer = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+            observer.disconnect();
+            load();
+        }
+    }, { rootMargin: '300% 0px' });
+    observer.observe(el);
+})();
 </script>
 
 {{!-- Ghost outputs required functional scripts with this tag - it should always be the last thing before the closing body tag --}}
